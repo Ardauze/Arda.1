@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CONSULAR DESK v3.0: CAREER EDITION</title>
+  <link rel="manifest" href="manifest.json">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Special+Elite&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-desk: #0f172a;
+      --gold-accent: #f59e0b;
+      --crt-green: #22c55e;
+      --crt-red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #060a12 100%);
+      color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .font-stamp {
+      font-family: 'Special Elite', 'JetBrains Mono', monospace;
+    }
+
+    /* Mobile-first shell that looks like a native app on desktop & fills screen on mobile */
+    .game-shell {
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      max-height: 930px;
+      background: #0f172a;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(245, 158, 11, 0.18);
+    }
+
+    @media (min-width: 520px) {
+      .game-shell {
+        height: 95vh;
+        border-radius: 24px;
+      }
+    }
+
+    /* Interview Booth Window */
+    .booth-window {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      position: relative;
+      border-bottom: 3px solid #334155;
+      box-shadow: inset 0 -10px 25px rgba(0, 0, 0, 0.55);
+    }
+
+    .booth-glass-reflection {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0.03) 60%, rgba(255,255,255,0) 100%);
+      pointer-events: none;
+    }
+
+    /* CRT Scanlines for DHS / CEAC Database */
+    .crt-screen {
+      background: #051109;
+      position: relative;
+      border: 1px solid #14532d;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.92);
+    }
+
+    .crt-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.22),
+        rgba(0, 0, 0, 0.22) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+    }
+
+    /* Aged Official Paper Card */
+    .paper-doc {
+      background: linear-gradient(135deg, #fdfbf7 0%, #ece7dc 100%);
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      position: relative;
+    }
+
+    /* Bribe Bill */
+    .bribe-bill {
+      background: linear-gradient(135deg, #dcfce7 0%, #86efac 50%, #bbf7d0 100%);
+      border: 2px dashed #15803d;
+      color: #14532d;
+      transform: rotate(-1deg);
+    }
+
+    /* Custom Scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 10px;
+    }
+
+    /* Animations */
+    @keyframes stampSlam {
+      0% { transform: scale(2.8) rotate(-18deg); opacity: 0; }
+      60% { transform: scale(0.92) rotate(-8deg); opacity: 1; }
+      80% { transform: scale(1.04) rotate(-10deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-9deg); opacity: 0.96; }
+    }
+
+    .animate-stamp {
+      animation: stampSlam 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-3px, 3px); }
+      40% { transform: translate(3px, -2px); }
+      60% { transform: translate(-2px, -2px); }
+      80% { transform: translate(2px, 2px); }
+    }
+
+    .shake-desk {
+      animation: screenShake 0.24s ease-in-out;
+    }
+
+    @keyframes applicantEnter {
+      0% { transform: translateX(-24px); opacity: 0; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+
+    .animate-enter {
+      animation: applicantEnter 0.32s ease-out forwards;
+    }
+
+    .btn-stamp {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .btn-stamp:active:not(:disabled) {
+      transform: translateY(2px) scale(0.97);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="game-shell" class="game-shell">
+
+    <!-- TOP HEADER BAR -->
+    <header class="bg-slate-950 border-b border-slate-800 px-3 py-2 shrink-0 z-20 space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-full bg-blue-950 border border-amber-500/70 flex items-center justify-center shrink-0 shadow">
+            <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L14.5 8.5L21 9L16 13.5L17.5 20L12 16.5L6.5 20L8 13.5L3 9L9.5 8.5L12 2Z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div id="post-header" class="text-[10px] font-mono-tech uppercase tracking-wider text-amber-400 font-bold leading-none truncate">
+              U.S. EMBASSY DOHA • 09:00
+            </div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="rank-badge" class="text-[9px] font-mono-tech font-bold px-1.5 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-700/60 truncate">
+                Consular Intern
+              </span>
+              <span id="queue-counter" class="text-[11px] text-slate-300 font-semibold truncate">
+                Day 1 • Case 1/4
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-right">
+            <div class="text-[8px] uppercase text-slate-400 font-mono-tech leading-none">Career Pts</div>
+            <div id="score-display" class="text-xs font-mono-tech font-bold text-emerald-400 leading-tight">0</div>
+          </div>
+
+          <!-- Case Archive Button -->
+          <button id="btn-archive" title="Case Archive & Career Stats" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 transition relative">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+            </svg>
+            <span id="archive-count-badge" class="hidden absolute -top-1 -right-1 bg-amber-500 text-slate-950 text-[9px] font-mono-tech font-extrabold px-1 rounded-full">0</span>
+          </button>
+
+          <!-- Rulebook Button -->
+          <button id="btn-rules" title="Officer Handbook" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+          </button>
+
+          <!-- Sound Toggle -->
+          <button id="btn-mute" title="Toggle Sound" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+            <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+            </svg>
+            <svg id="icon-sound-off" class="w-4 h-4 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Promotion Progress Bar -->
+      <div class="flex items-center gap-2">
+        <div class="flex-1 h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+          <div id="promo-progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <div id="promo-progress-text" class="text-[9px] font-mono-tech text-slate-400 shrink-0">
+          Next: Casablanca (0/350)
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN GAMEPLAY VIEW -->
+    <main id="gameplay-view" class="flex-1 flex flex-col overflow-hidden relative">
+
+      <!-- 1. INTERVIEW BOOTH WINDOW -->
+      <section class="booth-window px-3 pt-2.5 pb-2 shrink-0">
+        <div class="booth-glass-reflection"></div>
+
+        <div id="applicant-stage" class="relative z-10 flex gap-3 items-start animate-enter">
+          <!-- Procedural SVG Portrait -->
+          <div class="w-20 h-24 rounded-xl bg-slate-800 border-2 border-slate-600/80 overflow-hidden shrink-0 shadow-lg relative">
+            <div id="applicant-portrait" class="w-full h-full"></div>
+            <div id="visa-badge" class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-mono-tech font-extrabold bg-blue-600 text-white shadow">
+              B1/B2
+            </div>
+          </div>
+
+          <!-- Applicant Header & Speech Bubble -->
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1.5 mb-0.5">
+              <h2 id="applicant-name" class="text-sm font-bold text-white truncate">Loading...</h2>
+              <span id="existing-visa-pill" class="hidden text-[8px] font-mono-tech font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">
+                ACTIVE VISA
+              </span>
+            </div>
+            <div class="flex items-center gap-2 text-[10px] font-mono-tech text-slate-400 mb-1">
+              <span id="applicant-passport-no">P-0000000</span>
+              <span>•</span>
+              <span id="applicant-nat" class="truncate">Country</span>
+            </div>
+
+            <!-- Speech Bubble -->
+            <div class="bg-slate-900/95 border border-slate-700 rounded-xl rounded-tl-none p-2 text-xs text-slate-200 leading-snug shadow-inner min-h-[52px] flex items-center">
+              <p id="speech-text" class="italic">"Good morning, Officer."</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CROSS-EXAMINATION QUESTIONS -->
+        <div class="relative z-10 mt-2">
+          <div class="text-[9px] font-mono-tech uppercase tracking-wider text-slate-400 mb-1 flex items-center justify-between">
+            <span>🎤 Cross-Examination (Tap to ask)</span>
+            <span id="returning-hint" class="hidden text-amber-400 font-bold">✦ FAMILIAR FACE? CHECK DHS DB</span>
+          </div>
+          <div id="question-buttons" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </section>
+
+      <!-- 2. DOCUMENT & TERMINAL INSPECTION TABS -->
+      <section class="flex-1 flex flex-col overflow-hidden bg-slate-900/95">
+        <div class="grid grid-cols-4 bg-slate-950 border-b border-slate-800 shrink-0">
+          <button data-tab="passport" class="tab-btn py-2.5 px-1 text-[10px] font-mono-tech font-bold uppercase tracking-tight border-b-2 border-amber-400 text-amber-300 bg-slate-900/60 transition flex flex-col items-center">
+            <span>📘 DS-160</span>
+          </button>
+          <button data-tab="finances" class="tab-btn py-2.5 px-1 text-[10px] font-mono-tech font-bold uppercase tracking-tight border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition flex flex-col items-center">
+            <span>💼 Ties/Fin</span>
+          </button>
+          <button data-tab="dhs" class="tab-btn py-2.5 px-1 text-[10px] font-mono-tech font-bold uppercase tracking-tight border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition flex flex-col items-center">
+            <span>🖥️ DHS DB</span>
+          </button>
+          <button data-tab="socials" class="tab-btn py-2.5 px-1 text-[10px] font-mono-tech font-bold uppercase tracking-tight border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition flex flex-col items-center">
+            <span>📱 Socials</span>
+          </button>
+        </div>
+
+        <div id="tab-content" class="flex-1 overflow-y-auto custom-scroll p-3"></div>
+      </section>
+
+      <!-- 3. DECISION STAMP BAR -->
+      <footer class="bg-slate-950 border-t border-slate-800 p-2.5 shrink-0 z-20">
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btn-approve" class="btn-stamp py-2.5 px-2 rounded-xl bg-gradient-to-b from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-mono-tech font-bold text-[11px] shadow-lg border border-emerald-400/30 flex flex-col items-center justify-center">
+            <span class="text-sm leading-none mb-0.5">✓</span>
+            <span>APPROVE VISA</span>
+          </button>
+
+          <button id="btn-deny" class="btn-stamp py-2.5 px-2 rounded-xl bg-gradient-to-b from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-mono-tech font-bold text-[11px] shadow-lg border border-rose-400/30 flex flex-col items-center justify-center">
+            <span class="text-sm leading-none mb-0.5">✕</span>
+            <span>DENY (214b)</span>
+          </button>
+
+          <button id="btn-revoke" disabled class="btn-stamp py-2.5 px-1.5 rounded-xl bg-gradient-to-b from-amber-600 to-red-800 hover:from-amber-500 hover:to-red-700 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 disabled:border-slate-700 disabled:cursor-not-allowed text-white font-mono-tech font-bold text-[10px] leading-tight shadow-lg border border-amber-400/40 flex flex-col items-center justify-center text-center">
+            <span class="text-sm leading-none mb-0.5">⚠️</span>
+            <span>DENY &amp; REVOKE</span>
+          </button>
+        </div>
+      </footer>
+
+      <!-- STAMP OVERLAY -->
+      <div id="stamp-overlay" class="hidden absolute inset-0 bg-slate-950/65 backdrop-blur-[2px] z-40 flex flex-col items-center justify-center p-6 pointer-events-none">
+        <div id="stamp-graphic" class="font-stamp text-3xl sm:text-4xl font-extrabold uppercase tracking-widest px-6 py-3 rounded-lg border-4 shadow-2xl text-center">
+          APPROVED
+        </div>
+        <div id="stamp-subtext" class="mt-4 text-xs font-mono-tech text-slate-200 bg-slate-900/90 px-3 py-1.5 rounded-full border border-slate-700">
+          Case Logged • Calling Next Applicant...
+        </div>
+      </div>
+    </main>
+
+    <!-- END-OF-DAY AFTERMATH REPORT VIEW -->
+    <section id="aftermath-view" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-950 z-30">
+      <div class="p-3.5 border-b border-slate-800 bg-slate-900/90 shrink-0 text-center">
+        <div class="text-[10px] font-mono-tech uppercase tracking-widest text-amber-400 font-bold">
+          End of Shift • Diplomatic Cable
+        </div>
+        <h2 id="aftermath-day-title" class="text-lg font-extrabold text-white mt-0.5">DAY 1 AFTERMATH REPORT</h2>
+
+        <div class="grid grid-cols-3 gap-2 mt-2.5">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2">
+            <div class="text-[9px] text-slate-400 font-mono-tech uppercase">Shift Pts</div>
+            <div id="shift-score" class="text-base font-mono-tech font-extrabold text-emerald-400">+0</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2">
+            <div class="text-[9px] text-slate-400 font-mono-tech uppercase">Shift Accuracy</div>
+            <div id="shift-accuracy" class="text-base font-mono-tech font-extrabold text-blue-400">0%</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2">
+            <div class="text-[9px] text-slate-400 font-mono-tech uppercase">Career Rank</div>
+            <div id="final-rank" class="text-[11px] font-bold text-amber-300 mt-1 leading-tight">Junior Consul</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="aftermath-list" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-2.5"></div>
+
+      <div class="p-3 border-t border-slate-800 bg-slate-900 shrink-0">
+        <button id="btn-next-day" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-mono-tech font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+          <span>▶</span>
+          <span id="btn-next-day-label">START DAY 2</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- CASE ARCHIVE & CAREER STATS MODAL -->
+    <div id="archive-modal" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="bg-slate-950 px-4 py-3 border-b border-slate-800 flex items-center justify-between shrink-0">
+          <h3 class="font-mono-tech font-bold text-sm text-amber-400">🗄️ CONSULAR CASE ARCHIVE</h3>
+          <button id="btn-close-archive" class="text-slate-400 hover:text-white text-xl leading-none px-1">&times;</button>
+        </div>
+
+        <div class="p-3 bg-slate-950/60 border-b border-slate-800 grid grid-cols-4 gap-1.5 text-center shrink-0">
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-1.5">
+            <div class="text-[8px] font-mono-tech text-slate-400 uppercase">Day</div>
+            <div id="arch-day" class="text-xs font-mono-tech font-bold text-white">1</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-1.5">
+            <div class="text-[8px] font-mono-tech text-slate-400 uppercase">Cases</div>
+            <div id="arch-cases" class="text-xs font-mono-tech font-bold text-amber-300">0</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-1.5">
+            <div class="text-[8px] font-mono-tech text-slate-400 uppercase">Accuracy</div>
+            <div id="arch-acc" class="text-xs font-mono-tech font-bold text-blue-400">0%</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-1.5">
+            <div class="text-[8px] font-mono-tech text-slate-400 uppercase">Score</div>
+            <div id="arch-score" class="text-xs font-mono-tech font-bold text-emerald-400">0</div>
+          </div>
+        </div>
+
+        <div id="archive-list" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-2"></div>
+
+        <div class="p-3 bg-slate-950 border-t border-slate-800 flex items-center justify-between gap-2 shrink-0">
+          <button id="btn-reset-progress" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-700/60 text-rose-300 font-mono-tech font-bold text-[11px] transition">
+            Reset Career
+          </button>
+          <button id="btn-archive-ok" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-mono-tech font-bold text-xs transition">
+            CLOSE ARCHIVE
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OFFICER HANDBOOK MODAL -->
+    <div id="rules-modal" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full max-h-[86vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="bg-slate-950 px-4 py-3 border-b border-slate-800 flex items-center justify-between shrink-0">
+          <h3 class="font-mono-tech font-bold text-sm text-amber-400">📘 CONSULAR OFFICER HANDBOOK</h3>
+          <button id="btn-close-rules" class="text-slate-400 hover:text-white text-xl leading-none px-1">&times;</button>
+        </div>
+        <div class="p-4 space-y-2.5 text-xs text-slate-300 leading-relaxed overflow-y-auto custom-scroll">
+          <div class="p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-800/50">
+            <div class="font-bold text-emerald-400 font-mono-tech mb-0.5">✓ APPROVE VISA</div>
+            Grant when documents are verified, ties/funding match the visa category, DHS is clear, and interview answers are consistent.
+          </div>
+          <div class="p-2.5 rounded-xl bg-rose-950/40 border border-rose-800/50">
+            <div class="font-bold text-rose-400 font-mono-tech mb-0.5">✕ DENY (214b / REFUSE)</div>
+            Refuse when the applicant lacks home ties, has insufficient funds, fails visa-specific criteria (e.g., non-treaty E-2, diploma mill F-1, never met K-1 fiancé), or lies.
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-950/40 border border-amber-700/60">
+            <div class="font-bold text-amber-400 font-mono-tech mb-0.5">⚠️ DENY &amp; REVOKE EXISTING VISA</div>
+            <strong>Active only if applicant holds an existing US visa!</strong> Use when they commit fraud, bribery ($100 bill), unauthorized work, or abuse their current visa.
+          </div>
+          <div class="p-2.5 rounded-xl bg-blue-950/40 border border-blue-800/50">
+            <div class="font-bold text-blue-300 font-mono-tech mb-0.5">🔁 RETURNING APPLICANTS (Day 2+)</div>
+            People you previously processed may return! Scan the <strong>DHS / CEAC DB</strong> to see your own past ruling. Some are desperate "visa shoppers" (deny!), while others legitimately fixed their issues (approve!).
+          </div>
+        </div>
+        <div class="p-3 bg-slate-950 border-t border-slate-800 shrink-0">
+          <button id="btn-rules-ok" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-mono-tech font-bold text-xs transition">
+            BACK TO BOOTH
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OFFICIAL TRANSFER ORDER MODAL -->
+    <div id="transfer-modal" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="paper-doc rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-amber-600/70">
+        <div class="bg-slate-950 px-4 py-3 border-b-2 border-amber-500 flex items-center justify-between">
+          <div>
+            <div class="text-[9px] font-mono-tech uppercase tracking-widest text-amber-400 font-bold">U.S. Department of State</div>
+            <h3 class="font-mono-tech font-extrabold text-sm text-white">OFFICIAL TRANSFER ORDER</h3>
+          </div>
+          <div class="w-9 h-9 rounded-full bg-blue-950 border-2 border-amber-400 flex items-center justify-center shadow">
+            <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L14.5 8.5L21 9L16 13.5L17.5 20L12 16.5L6.5 20L8 13.5L3 9L9.5 8.5L12 2Z"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="p-4 space-y-3 text-slate-900">
+          <div class="text-center">
+            <span class="font-stamp text-xs uppercase tracking-widest px-2.5 py-1 rounded border-2 border-emerald-700 text-emerald-800 bg-emerald-100 font-bold">
+              ★ PROMOTION APPROVED ★
+            </span>
+          </div>
+
+          <div class="bg-white/80 border border-slate-300 rounded-xl p-3 space-y-2 text-xs">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+              <span class="font-mono-tech text-[10px] uppercase text-slate-500">Previous Post</span>
+              <span id="transfer-old-post" class="font-bold text-slate-700">U.S. Embassy Doha</span>
+            </div>
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+              <span class="font-mono-tech text-[10px] uppercase text-slate-500">New Assignment</span>
+              <span id="transfer-new-post" class="font-extrabold text-blue-900">U.S. Consulate Casablanca</span>
+            </div>
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+              <span class="font-mono-tech text-[10px] uppercase text-slate-500">New Rank</span>
+              <span id="transfer-new-rank" class="font-extrabold text-amber-700">Junior Officer</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-mono-tech text-[10px] uppercase text-slate-500">New Daily Quota</span>
+              <span id="transfer-new-quota" class="font-mono-tech font-bold text-slate-900">5 Cases / Shift</span>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-[11px] text-amber-950 leading-snug">
+            <div class="font-mono-tech font-bold text-[10px] uppercase text-amber-800 mb-0.5">Post Briefing:</div>
+            <p id="transfer-briefing">Stricter 214(b) ties checks and returning applicants expected.</p>
+          </div>
+
+          <button id="btn-accept-transfer" class="btn-stamp w-full py-3 rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-white font-mono-tech font-extrabold text-xs tracking-wider shadow-lg border border-emerald-400/40">
+            ✓ ACCEPT ASSIGNMENT &amp; RELOCATE
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO SOUND EFFECTS SYNTHESIZER (No External Audio URLs)
+    // =========================================================================
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function getCtx() {
+        if (muted) return null;
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTone(freq, duration, type = 'sine', volume = 0.08, endFreq = null) {
+        const audio = getCtx();
+        if (!audio) return;
+        try {
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audio.currentTime);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(endFreq, audio.currentTime + duration);
+          }
+          gain.gain.setValueAtTime(volume, audio.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start();
+          osc.stop(audio.currentTime + duration);
+        } catch (e) { /* ignore audio errors */ }
+      }
+
+      return {
+        beep: () => playTone(660, 0.07, 'sine', 0.06, 880),
+        paper: () => playTone(220, 0.06, 'triangle', 0.05, 140),
+        scan: () => {
+          playTone(520, 0.08, 'square', 0.04, 780);
+          setTimeout(() => playTone(780, 0.08, 'square', 0.04, 1040), 90);
+        },
+        alert: () => {
+          playTone(320, 0.14, 'sawtooth', 0.07, 240);
+          setTimeout(() => playTone(240, 0.18, 'sawtooth', 0.07, 180), 150);
+        },
+        stamp: () => {
+          playTone(150, 0.12, 'triangle', 0.18, 45);
+          playTone(90, 0.16, 'sine', 0.2, 35);
+        },
+        toggleMute: () => {
+          muted = !muted;
+          return muted;
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 2. 5-TIER CAREER SYSTEM & PERSISTENT REGISTRY (localStorage)
+    // =========================================================================
+    const CAREER_TIERS = [
+      {
+        index: 0,
+        rank: 'Consular Intern',
+        post: 'U.S. Embassy Doha',
+        shortPost: 'Doha',
+        country: 'Qatar',
+        unlockPts: 0,
+        quota: 4,
+        penalty: -40,
+        revokeChance: 0.12,
+        visaPool: ['B1/B2', 'B1/B2', 'F-1', 'J-1', 'B1/B2', 'K-1'],
+        briefing: 'Entry-level post. Clearer red flags and forgiving penalties (-40 pts) while you learn adjudication.'
+      },
+      {
+        index: 1,
+        rank: 'Junior Officer',
+        post: 'U.S. Consulate Casablanca',
+        shortPost: 'Casablanca',
+        country: 'Morocco',
+        unlockPts: 350,
+        quota: 5,
+        penalty: -60,
+        revokeChance: 0.18,
+        visaPool: ['B1/B2', 'F-1', 'J-1', 'J-2', 'K-1', 'B1/B2', 'H-1B'],
+        briefing: 'Stricter 214(b) home-ties scrutiny. Previously denied applicants will begin returning to your booth.'
+      },
+      {
+        index: 2,
+        rank: 'Consular Officer',
+        post: 'U.S. Consulate Istanbul',
+        shortPost: 'Istanbul',
+        country: 'Turkey',
+        unlockPts: 850,
+        quota: 5,
+        penalty: -80,
+        revokeChance: 0.22,
+        visaPool: ['E-2', 'O-1', 'H-1B', 'L-1', 'B1/B2', 'F-1', 'E-2', 'H-1B'],
+        briefing: 'High-tempo diplomatic hub. Expect heavy E-2 investor, O-1, H-1B, and L-1 corporate transfer caseloads.'
+      },
+      {
+        index: 3,
+        rank: 'Senior Officer',
+        post: 'U.S. Embassy Nairobi',
+        shortPost: 'Nairobi',
+        country: 'Kenya',
+        unlockPts: 1500,
+        quota: 6,
+        penalty: -100,
+        revokeChance: 0.28,
+        visaPool: ['K-1', 'B1/B2', 'F-1', 'J-1', 'H-1B', 'K-1', 'O-1', 'L-1'],
+        briefing: 'High-fraud environment. Watch for sham K-1 engagements and active B1/B2 holders requiring revocation.'
+      },
+      {
+        index: 4,
+        rank: 'Chief Consular Officer',
+        post: 'U.S. Embassy Nouakchott',
+        shortPost: 'Nouakchott',
+        country: 'Mauritania',
+        unlockPts: 2300,
+        quota: 7,
+        penalty: -120,
+        revokeChance: 0.32,
+        visaPool: ['B1/B2', 'F-1', 'J-1', 'J-2', 'K-1', 'O-1', 'E-2', 'H-1B', 'L-1'],
+        briefing: 'Endgame hardship post. 7 cases per shift, subtle clues, and severe penalties (-120 pts) for security breaches.'
+      }
+    ];
+
+    const STORAGE_KEY = 'consular_desk_v3_career';
+
+    function loadCareerState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.archive)) {
+            if (typeof parsed.rankIndex !== 'number') parsed.rankIndex = 0;
+            return parsed;
+          }
+        }
+      } catch (e) { /* ignore storage errors */ }
+      return { day: 1, rankIndex: 0, totalScore: 0, totalCorrect: 0, totalReviewed: 0, archive: [] };
+    }
+
+    function saveCareerState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* ignore quota errors */ }
+    }
+
+    function getCurrentTier() {
+      return CAREER_TIERS[Math.min(career.rankIndex, CAREER_TIERS.length - 1)];
+    }
+
+    function getEligibleTierIndex(score) {
+      let idx = 0;
+      for (let i = 0; i < CAREER_TIERS.length; i++) {
+        if (score >= CAREER_TIERS[i].unlockPts) idx = i;
+      }
+      return idx;
+    }
+
+    let career = loadCareerState();
+
+    // =========================================================================
+    // 3. DYNAMIC PROCEDURAL SVG PORTRAIT ENGINE
+    // =========================================================================
+    function hashSeed(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function seededPick(seed, offset, arr) {
+      return arr[(seed + offset * 2654435761) % arr.length];
+    }
+
+    function generatePortraitSVG(seedStr) {
+      const s = hashSeed(seedStr);
+      const bgColors = ['#1e293b', '#172554', '#1e1b4b', '#1f2937', '#1c1917', '#164e63', '#312e81'];
+      const skinTones = ['#fde68a', '#fed7aa', '#f5d0a9', '#d99b66', '#b47441', '#8d5524', '#6b3e26'];
+      const hairColors = ['#0f172a', '#27272a', '#451a03', '#78350f', '#b45309', '#92400e', '#64748b'];
+      const shirtColors = ['#f8fafc', '#0f766e', '#1d4ed8', '#991b1b', '#334155', '#4f46e5', '#be185d', '#15803d', '#0369a1'];
+
+      const bg = seededPick(s, 1, bgColors);
+      const skin = seededPick(s, 2, skinTones);
+      const hair = seededPick(s, 3, hairColors);
+      const shirt = seededPick(s, 4, shirtColors);
+      const hairStyle = (s + 5) % 5; // 0: short, 1: long, 2: bob, 3: curly/tall, 4: bald/trimmed
+      const hasGlasses = ((s >> 3) % 3) === 0;
+      const hasBeard = ((s >> 5) % 3) === 0 && hairStyle !== 1 && hairStyle !== 2;
+      const expression = (s >> 7) % 3; // 0: smile, 1: neutral, 2: nervous/stern
+      const hasTie = ((s >> 9) % 2) === 0;
+
+      let hairBack = '';
+      let hairFront = '';
+      if (hairStyle === 0) {
+        hairFront = `<path d="M29 43 C29 22 71 22 71 43 C66 32 34 32 29 43 Z" fill="${hair}"/>`;
+      } else if (hairStyle === 1) {
+        hairBack = `<path d="M26 44 C24 68 27 80 35 82 L65 82 C73 80 76 68 74 44 Z" fill="${hair}"/>`;
+        hairFront = `<path d="M28 44 C28 20 72 20 72 44 C65 31 35 31 28 44 Z" fill="${hair}"/>`;
+      } else if (hairStyle === 2) {
+        hairBack = `<path d="M27 45 C25 60 28 68 34 70 L66 70 C72 68 75 60 73 45 Z" fill="${hair}"/>`;
+        hairFront = `<path d="M28 44 C28 21 72 21 72 44 C64 33 36 33 28 44 Z" fill="${hair}"/>`;
+      } else if (hairStyle === 3) {
+        hairFront = `<circle cx="38" cy="27" r="10" fill="${hair}"/><circle cx="50" cy="24" r="11" fill="${hair}"/><circle cx="62" cy="27" r="10" fill="${hair}"/><path d="M29 42 C29 25 71 25 71 42 C65 34 35 34 29 42 Z" fill="${hair}"/>`;
+      } else {
+        hairFront = `<path d="M31 38 C34 29 66 29 69 38 C64 33 36 33 31 38 Z" fill="${hair}" opacity="0.5"/>`;
+      }
+
+      const beardSVG = hasBeard
+        ? `<path d="M32 54 C35 69 65 69 68 54 C63 60 37 60 32 54 Z" fill="${hair}" opacity="0.88"/>`
+        : '';
+
+      const glassesSVG = hasGlasses
+        ? `<rect x="34" y="42" width="13" height="8" rx="2" fill="none" stroke="#0f172a" stroke-width="2"/>
+           <rect x="53" y="42" width="13" height="8" rx="2" fill="none" stroke="#0f172a" stroke-width="2"/>
+           <line x1="47" y1="46" x2="53" y2="46" stroke="#0f172a" stroke-width="2"/>`
+        : '';
+
+      const mouthSVG = expression === 0
+        ? `<path d="M43 57 Q50 62 57 57" fill="none" stroke="#5c2b16" stroke-width="2" stroke-linecap="round"/>`
+        : expression === 1
+          ? `<line x1="44" y1="58" x2="56" y2="58" stroke="#5c2b16" stroke-width="2" stroke-linecap="round"/>`
+          : `<path d="M44 59 Q50 56 56 59" fill="none" stroke="#5c2b16" stroke-width="2" stroke-linecap="round"/>`;
+
+      const tieSVG = hasTie
+        ? `<path d="M42 76 L50 92 L58 76 Z" fill="#f8fafc"/><path d="M48 79 L50 95 L52 79 Z" fill="#dc2626"/>`
+        : `<path d="M40 76 Q50 85 60 76" fill="none" stroke="#e2e8f0" stroke-width="2"/>`;
+
+      return `
+        <svg viewBox="0 0 100 110" class="w-full h-full">
+          <rect width="100" height="110" fill="${bg}"/>
+          ${hairBack}
+          <path d="M16 110 C18 82 32 76 50 76 C68 76 82 82 84 110 Z" fill="${shirt}"/>
+          ${tieSVG}
+          <rect x="44" y="64" width="12" height="14" rx="4" fill="${skin}"/>
+          <circle cx="50" cy="47" r="21" fill="${skin}"/>
+          ${hairFront}
+          ${beardSVG}
+          <circle cx="41" cy="46" r="2.1" fill="#0f172a"/>
+          <circle cx="59" cy="46" r="2.1" fill="#0f172a"/>
+          ${glassesSVG}
+          ${mouthSVG}
+        </svg>`;
+    }
+
+    // =========================================================================
+    // 4. INFINITE PROCEDURAL CASE ENGINE (9 US VISA TYPES, 1,000+ COMBOS)
+    // =========================================================================
+    const DATA = {
+      firstNames: [
+        'Elena', 'Marcus', 'Liam', 'Priya', 'Viktor', 'Sofia', 'Kenji', 'Mateo', 'Amira', 'Lukas',
+        'Chloe', 'Tariq', 'Hanna', 'Diego', 'Mei', 'Oleg', 'Nadia', 'Rohan', 'Camila', 'Soren',
+        'Yuki', 'Emre', 'Zeynep', 'Carlos', 'Aisha', 'Ivan', 'Freya', 'Benoit', 'Klara', 'Arjun'
+      ],
+      lastNames: [
+        'Rostova', 'Vance', 'O\'Connor', 'Patel', 'Krumov', 'Morales', 'Takahashi', 'Silva', 'Hassan', 'Weber',
+        'Dubois', 'Al-Mansoor', 'Lindqvist', 'Gomez', 'Chen', 'Petrov', 'Kowalski', 'Mehta', 'Rojas', 'Jensen',
+        'Sato', 'Yilmaz', 'Demir', 'Mendoza', 'Okafor', 'Volkov', 'Novak', 'Laurent', 'Bauer', 'Singh'
+      ],
+      // E-2 Treaty Countries vs Non-Treaty Countries
+      treatyCountries: [
+        { name: 'Germany', city: 'Munich', code: 'DE' },
+        { name: 'Japan', city: 'Osaka', code: 'JP' },
+        { name: 'United Kingdom', city: 'Manchester', code: 'UK' },
+        { name: 'Turkey', city: 'Istanbul', code: 'TR' },
+        { name: 'Italy', city: 'Milan', code: 'IT' },
+        { name: 'South Korea', city: 'Seoul', code: 'KR' },
+        { name: 'Mexico', city: 'Monterrey', code: 'MX' },
+        { name: 'Colombia', city: 'Bogotá', code: 'CO' },
+        { name: 'Poland', city: 'Warsaw', code: 'PL' },
+        { name: 'France', city: 'Lyon', code: 'FR' }
+      ],
+      nonTreatyCountries: [
+        { name: 'Brazil', city: 'São Paulo', code: 'BR' },
+        { name: 'India', city: 'Bengaluru', code: 'IN' },
+        { name: 'China', city: 'Shenzhen', code: 'CN' },
+        { name: 'Russia', city: 'Kazan', code: 'RU' },
+        { name: 'Nigeria', city: 'Lagos', code: 'NG' },
+        { name: 'Vietnam', city: 'Ho Chi Minh City', code: 'VN' },
+        { name: 'Peru', city: 'Lima', code: 'PE' },
+        { name: 'South Africa', city: 'Cape Town', code: 'ZA' }
+      ],
+      usCities: ['Boston, MA', 'New York, NY', 'Chicago, IL', 'Austin, TX', 'San Francisco, CA', 'Miami, FL', 'Seattle, WA', 'Los Angeles, CA'],
+      legitUnis: ['MIT', 'Stanford University', 'University of Michigan', 'Georgia Tech', 'UT Austin', 'UCLA'],
+      shadyUnis: ['Global Tech & English Academy (Unaccredited)', 'Sunset Strip ESL Institute (Suspended SEVIS)', 'QuickDegree Online College'],
+      legitCompanies: ['Siemens Healthineers', 'Toyota Robotics', 'Accenture Global', 'Novartis Bio', 'Stripe', 'Airbus Engineering'],
+      shadyCompanies: ['Apex Synergy Consulting LLC (PO Box)', 'FastTrack Staffing Inc (0 Employees)', 'CryptoMoon Ventures LLC'],
+      visaTypes: ['B1/B2', 'F-1', 'J-1', 'J-2', 'K-1', 'O-1', 'E-2', 'H-1B', 'L-1']
+    };
+
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+    function generatePassportNo(code) {
+      return `${code}${randInt(1000000, 9999999)}`;
+    }
+
+    function generateDOB(minAge = 21, maxAge = 54) {
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const yr = 2027 - randInt(minAge, maxAge);
+      return `${String(randInt(1, 28)).padStart(2, '0')} ${pick(months)} ${yr}`;
+    }
+
+    // Build a coherent procedural applicant (New or Returning)
+    function generateApplicant(returningRecord = null, tier = getCurrentTier()) {
+      const isReturning = Boolean(returningRecord);
+      let firstName, lastName, fullName, countryObj, passportNo, portraitSeed;
+
+      if (isReturning) {
+        fullName = returningRecord.name;
+        passportNo = returningRecord.passportNo;
+        portraitSeed = returningRecord.portraitSeed;
+        const allCountries = [...DATA.treatyCountries, ...DATA.nonTreatyCountries];
+        countryObj = allCountries.find(c => c.name === returningRecord.nationality) || pick(DATA.treatyCountries);
+      } else {
+        firstName = pick(DATA.firstNames);
+        lastName = pick(DATA.lastNames);
+        fullName = `${firstName} ${lastName}`;
+        countryObj = Math.random() < 0.55 ? pick(DATA.treatyCountries) : pick(DATA.nonTreatyCountries);
+        passportNo = generatePassportNo(countryObj.code);
+        portraitSeed = `${fullName}-${passportNo}`;
+      }
+
+      // Decide archetype: approve (~40%), deny (~40%), revoke (~20%)
+      let targetDecision;
+      let returningArc = null;
+
+      if (isReturning) {
+        // Returning applicants: 60% Visa Shopping (Deny), 40% Legitimate Reapplication (Approve)
+        if (Math.random() < 0.6) {
+          targetDecision = 'deny';
+          returningArc = 'shopping';
+        } else {
+          targetDecision = 'approve';
+          returningArc = 'legit';
+        }
+      } else {
+        const r = Math.random();
+        if (r < 0.42) targetDecision = 'approve';
+        else if (r < (1 - tier.revokeChance)) targetDecision = 'deny';
+        else targetDecision = 'revoke';
+      }
+
+      // Pick Visa Type weighted by current Consulate Post
+      let visaType = pick(tier.visaPool);
+      if (isReturning && returningArc === 'shopping') {
+        // Visa shoppers switch to a different visa type (e.g., F-1 or K-1 or B1/B2)
+        const altVisas = ['F-1', 'K-1', 'B1/B2', 'J-1'].filter(v => v !== returningRecord.visaType);
+        visaType = pick(altVisas);
+      }
+
+      // If E-2 and target is approve, force treaty country; if E-2 and deny, 60% chance of non-treaty country!
+      const isTreaty = DATA.treatyCountries.some(c => c.name === countryObj.name);
+      if (visaType === 'E-2' && targetDecision === 'approve' && !isTreaty) {
+        if (!isReturning) {
+          countryObj = pick(DATA.treatyCountries);
+          passportNo = generatePassportNo(countryObj.code);
+        } else {
+          visaType = 'B1/B2';
+        }
+      }
+
+      const usCity = pick(DATA.usCities);
+      const hasExistingVisa = targetDecision === 'revoke' || (targetDecision === 'approve' && visaType === 'B1/B2' && Math.random() < 0.25);
+      const existingVisaText = hasExistingVisa ? `VALID B1/B2 (Exp. ${randInt(2028, 2032)})` : 'None';
+      const hasBribe = targetDecision === 'revoke' && Math.random() < 0.35;
+
+      // Build Visa-Specific Fields, Red Flags, Interview Qs, Socials, DHS
+      const redFlags = [];
+      let docLabel = 'Supporting Form';
+      let docValue = 'Verified';
+      let occupation = 'Software Engineer';
+      let income = `$${randInt(35, 95) * 100} / mo`;
+      let balance = `$${randInt(14, 65)},${randInt(100, 999)} USD`;
+      let ties = `Owns home & 6-yr career in ${countryObj.city}`;
+      let sponsor = 'Self-funded';
+      let duration = `10 Days (${usCity})`;
+      let openingSpeech = '';
+      let questions = [];
+      let socialPost = '';
+      let socialPlatform = pick(['LinkedIn', 'Instagram', 'X / Twitter', 'Facebook']);
+      let dhsAlerts = [];
+      let dhsStatus = 'CLEAN';
+
+      // --- POPULATE BY VISA TYPE & TARGET DECISION ---
+      if (visaType === 'B1/B2') {
+        docLabel = 'Itinerary & Hotel';
+        if (targetDecision === 'approve') {
+          docValue = `Confirmed Round-Trip + 7-Day Hotel (${usCity})`;
+          occupation = pick(['Senior Architect', 'Cardiologist', 'Civil Engineer', 'Marketing Director']);
+          openingSpeech = `"Good morning, Officer. I'm traveling to ${usCity} for a 1-week ${Math.random() < 0.5 ? 'industry conference' : 'family vacation'}."`;
+          questions = [
+            { label: 'Tell me about your ties home.', answer: `"I've worked 7 years in ${countryObj.city}, own my apartment, and have approved 10-day PTO."` },
+            { label: 'Who is funding this trip?', answer: `"I'm paying myself. I have ${balance} in savings and a confirmed return flight."` }
+          ];
+          socialPost = `Excited for a quick 1-week break in ${usCity}! Back to the office in ${countryObj.city} right after. ✈️`;
+        } else if (targetDecision === 'deny') {
+          docValue = 'One-Way Ticket • No Hotel Booked';
+          occupation = 'Unemployed (Quit 2 weeks ago)';
+          income = '$0 / mo';
+          balance = `$${randInt(450, 1100)} USD`;
+          ties = `Rents room, single, no job in ${countryObj.city}`;
+          duration = `5 Months (${usCity})`;
+          openingSpeech = `"Hey Officer! Just heading to ${usCity} for a little sightseeing and to visit a distant cousin."`;
+          questions = [
+            { label: 'How will you afford 5 months?', answer: `"Uh, I have ${balance}, and my cousin said I can help out at his restaurant for cash."` },
+            { label: 'When do you return to work?', answer: `"Actually I quit my job last week to... uh... explore new opportunities!"` }
+          ];
+          socialPost = `Sold my car and quit my job! One-way to ${usCity}, never looking back! #NewLife #CashJob`;
+          redFlags.push('Insufficient funds & zero home ties (INA 214b)');
+          redFlags.push('Admitted intent to work for cash illegally');
+        } else { // revoke
+          docValue = 'B1/B2 Renewal Request';
+          occupation = '"Freelance Contractor"';
+          income = 'Unverified Cash';
+          balance = `$${randInt(9, 22)},000 USD (Deposited yesterday)`;
+          ties = `Weak — Immediate family lives in ${usCity}`;
+          openingSpeech = hasBribe
+            ? `"Good day, Officer. Renewing my B1/B2 early. Please look closely inside my passport..."`
+            : `"Hello Officer, I just want to extend my B1/B2 so I can keep visiting ${usCity}."`;
+          questions = [
+            { label: hasBribe ? 'Why is there $100 in your passport?' : 'Explain your 5.5-month stay last year.', answer: hasBribe ? `"Haha, for your coffee, Officer! Just stamp approve, yes?"` : `"I was just... sightseeing all winter! Definitely not working construction!"` },
+            { label: 'Are you working in the US?', answer: `"No, no! Just helping my brother's trucking business for free... well, he pays my rent."` }
+          ];
+          socialPost = `Another 60-hour week working cash jobs in ${usCity} on my B1/B2! 🇺🇸💰`;
+          dhsStatus = 'ALERT';
+          dhsAlerts.push('ALERT: Prior 5.5-month stay on B1/B2 + CBP unauthorized work warning.');
+          dhsAlerts.push('ALERT: Pending Green Card Petition (Form I-130).');
+          if (hasBribe) redFlags.push('Attempted bribery ($100 bill in passport)');
+          redFlags.push('Unauthorized employment while holding active B1/B2');
+        }
+      } else if (visaType === 'F-1') {
+        docLabel = 'Form I-20 & SEVIS';
+        if (targetDecision === 'approve') {
+          const uni = pick(DATA.legitUnis);
+          docValue = `I-20 Verified • ${uni} (SEVIS: ACTIVE)`;
+          occupation = 'Admitted Graduate Student';
+          income = 'Full/Partial Scholarship';
+          sponsor = `${uni} Grant + Parents' Savings`;
+          duration = `4 Years (${usCity})`;
+          openingSpeech = `"Hello Officer! I was admitted to ${uni} for Computer Science and my SEVIS fee is paid."`;
+          questions = [
+            { label: 'How will you fund your tuition?', answer: `"${uni} awarded me a merit scholarship, and my parents have ${balance} documented in the bank."` },
+            { label: 'Plans after graduation?', answer: `"I plan to return to ${countryObj.city} to join my family's engineering firm."` }
+          ];
+          socialPost = `Dream come true! Accepted to ${uni}!! Can't wait to study hard and bring this knowledge back home. 🎓`;
+        } else {
+          const shady = pick(DATA.shadyUnis);
+          docValue = `I-20 Flagged • ${shady}`;
+          occupation = 'Unemployed';
+          income = '$0 / mo';
+          balance = `$${randInt(800, 1900)} USD`;
+          ties = 'No academic background; weak ties';
+          duration = `3 Years (${usCity})`;
+          openingSpeech = `"Hi Officer, I'm going to study... uh... Advanced Business English at ${shady}."`;
+          questions = [
+            { label: 'Why did you choose this school?', answer: `"Honestly? They don't require attendance, so I can drive Uber in ${usCity} full-time."` },
+            { label: 'Who is paying your tuition?', answer: `"I'll figure it out once I start working there!"` }
+          ];
+          socialPost = `Found a loophole school in ${usCity} to get an F-1! Time to work full-time 🚗💨`;
+          redFlags.push('Unaccredited diploma mill / Suspended SEVIS school');
+          redFlags.push('Intent to work illegally instead of studying');
+          if (targetDecision === 'revoke') {
+            dhsStatus = 'ALERT';
+            dhsAlerts.push('ALERT: Previously overstayed/worked illegally on active B1/B2.');
+            redFlags.push('Abuse of active B1/B2 visa');
+          }
+        }
+      } else if (visaType === 'J-1') {
+        docLabel = 'Form DS-2019 & Sponsor';
+        if (targetDecision === 'approve') {
+          docValue = 'DS-2019 Verified • Fulbright / Research Exchange';
+          occupation = 'University Research Fellow';
+          sponsor = 'US Dept of State Approved Sponsor';
+          duration = `12 Months (${usCity})`;
+          openingSpeech = `"Good morning! I'm joining a 1-year biomedical exchange program in ${usCity} under DS-2019."`;
+          questions = [
+            { label: 'Are you subject to the 2-year home rule?', answer: `"Yes, Section 212(e) applies, and my university in ${countryObj.city} is holding my faculty position."` },
+            { label: 'Who sponsors your stipend?', answer: `"The exchange program provides a $3,200/month stipend plus health insurance."` }
+          ];
+          socialPost = `Honored to start my 1-year J-1 research fellowship in ${usCity}! Back to ${countryObj.city} next fall. 🔬`;
+        } else {
+          docValue = 'DS-2019 UNVERIFIED • Unlisted Sponsor';
+          occupation = 'Part-time Barista';
+          balance = '$1,200 USD';
+          ties = 'No return commitment';
+          openingSpeech = `"Hello, I have a J-1 Summer Work & Travel form for a 2-year... wait, 1-year job in ${usCity}."`;
+          questions = [
+            { label: 'Are you currently enrolled in university?', answer: `"Uh, I dropped out two years ago, but my agency sold me this DS-2019 anyway."` },
+            { label: 'What is your sponsor\'s name?', answer: `"I forgot... it's written on the paper somewhere."` }
+          ];
+          socialPost = `Paid an agency $3k for a fake J-1 sponsor form. Catch me in ${usCity}! 🤫`;
+          redFlags.push('Fraudulent/Unverified DS-2019 sponsor');
+          redFlags.push('Not enrolled in university (Ineligible for J-1 SWT)');
+          if (targetDecision === 'revoke') {
+            dhsStatus = 'ALERT';
+            dhsAlerts.push('ALERT: Active B1/B2 flagged for unauthorized prior employment.');
+          }
+        }
+      } else if (visaType === 'J-2') {
+        docLabel = 'J-2 Dependent DS-2019';
+        if (targetDecision === 'approve') {
+          docValue = 'Verified Marriage Cert • Primary J-1 Active';
+          occupation = 'Graphic Designer (Remote/On Leave)';
+          sponsor = 'Primary J-1 Spouse Stipend + Savings';
+          duration = `12 Months (${usCity})`;
+          openingSpeech = `"Hello Officer! My spouse is a J-1 visiting professor in ${usCity}, and I'm applying for a J-2 dependent visa."`;
+          questions = [
+            { label: 'How long have you been married?', answer: `"5 years! Here is our official marriage certificate and my spouse's active J-1 DS-2019."` },
+            { label: 'Do you plan to work immediately?', answer: `"Not unless I apply for and receive an official EAD work permit from USCIS first."` }
+          ];
+          socialPost = `Can't wait to reunite with my spouse in ${usCity} for the rest of their fellowship! ❤️`;
+        } else {
+          docValue = 'MISSING Marriage Proof • Primary J-1 Terminated';
+          occupation = 'Unemployed';
+          balance = '$950 USD';
+          openingSpeech = `"Hi, I want a J-2 visa to join my... uh... 'spouse' in ${usCity}."`;
+          questions = [
+            { label: 'Where is your marriage certificate?', answer: `"We're not legally married yet, we just dated online for 3 weeks!"` },
+            { label: 'Is the primary J-1 still in status?', answer: `"I think they quit the program last month and moved to Miami."` }
+          ];
+          socialPost = `Trying to get a J-2 dependent visa through a friend I met on Discord 😂`;
+          dhsStatus = 'ALERT';
+          dhsAlerts.push('ALERT: Primary J-1 SEVIS record is TERMINATED.');
+          redFlags.push('No legal marriage & Primary J-1 status terminated');
+        }
+      } else if (visaType === 'K-1') {
+        docLabel = 'Form I-129F Petition';
+        if (targetDecision === 'approve') {
+          docValue = 'I-129F Approved • Met in Person (4 Trips)';
+          occupation = 'Product Manager';
+          sponsor = 'US Citizen Fiancé (Form I-134 Verified)';
+          duration = `Permanent (Marry within 90 days)`;
+          openingSpeech = `"Good morning! I'm applying for a K-1 Fiancé visa to marry my partner Alex in ${usCity}."`;
+          questions = [
+            { label: 'When did you last meet in person?', answer: `"Alex visited me in ${countryObj.city} three months ago for our engagement party. We have photos and flight stubs."` },
+            { label: 'Where do you plan to marry?', answer: `"At City Hall in ${usCity} within 60 days of arrival, then file for Adjustment of Status."` }
+          ];
+          socialPost = `So excited to finally start our life together in ${usCity}! 💍❤️ #Engaged`;
+        } else {
+          docValue = 'I-129F Flagged • ZERO In-Person Meetings';
+          occupation = 'Unemployed';
+          balance = '$1,400 USD';
+          openingSpeech = `"Hello Officer! I'm applying for a K-1 visa to marry the love of my life, Jordan, in ${usCity}!"`;
+          questions = [
+            { label: 'When is Jordan\'s birthday?', answer: `"Uh... March? Wait, October? Look, we only met on a chat app and haven't met in person yet!"` },
+            { label: 'Why are you rushing to the US?', answer: `"I just really need to get back to my construction job in ${usCity}—I mean, to Jordan!"` }
+          ];
+          socialPost = `Paid $15k for a K-1 marriage arrangement so I can stay in ${usCity} permanently 🤫💍`;
+          dhsStatus = 'ALERT';
+          dhsAlerts.push('ALERT: Sham marriage tip-off + Zero in-person meeting proof.');
+          redFlags.push('Never met fiancé in person (Violates K-1 requirement)');
+          redFlags.push('Suspected sham marriage / immigration fraud');
+          if (targetDecision === 'revoke') {
+            dhsAlerts.push('ALERT: Previously worked illegally in US on active B1/B2.');
+            redFlags.push('Abuse of active B1/B2 visa');
+          }
+        }
+      } else if (visaType === 'O-1') {
+        docLabel = 'O-1 Advisory Opinion';
+        if (targetDecision === 'approve') {
+          docValue = 'I-797 Approved • Peer Group Advisory & Awards';
+          occupation = 'AI Research Lead / Award-Winning Designer';
+          income = '$16,500 / mo';
+          sponsor = 'US Tech Lab / Studio Petitioner';
+          duration = `3 Years (${usCity})`;
+          openingSpeech = `"Good morning, Officer. I'm applying for an O-1 Extraordinary Ability visa to lead R&D in ${usCity}."`;
+          questions = [
+            { label: 'Summarize your extraordinary achievements.', answer: `"I hold 4 international patents, 18 peer-reviewed papers, and won the 2025 Global Innovation Prize."` },
+            { label: 'Do you have a peer advisory opinion?', answer: `"Yes, a favorable consultation letter from the national industry union is attached."` }
+          ];
+          socialPost = `Grateful to receive our O-1 approval to build next-gen medical AI in ${usCity}! 🏆`;
+        } else {
+          docValue = 'MISSING Advisory Opinion • Self-Published Blog';
+          occupation = '"Self-Proclaimed Visionary"';
+          balance = '$2,100 USD';
+          openingSpeech = `"Officer, I'm clearly extraordinary—I have 1,400 followers on TikTok! Give me the O-1."`;
+          questions = [
+            { label: 'What major awards have you won?', answer: `"I won 'Best Hair' in high school and paid $200 for a fake PR article about myself."` },
+            { label: 'Who is your US petitioner?', answer: `"I just made up a company name on the form."` }
+          ];
+          socialPost = `Bought 5 fake press articles online to trick the US embassy into an O-1 visa 😂`;
+          redFlags.push('No extraordinary ability / Fake press articles');
+          redFlags.push('Missing mandatory peer advisory opinion');
+          if (targetDecision === 'revoke') {
+            dhsStatus = 'ALERT';
+            dhsAlerts.push('ALERT: Unauthorized commercial gigs on active B1/B2.');
+          }
+        }
+      } else if (visaType === 'E-2') {
+        const treatyStatus = DATA.treatyCountries.some(c => c.name === countryObj.name);
+        docLabel = 'E-2 Treaty & Investment';
+        if (targetDecision === 'approve') {
+          docValue = `TREATY COUNTRY (${countryObj.name}) • $185,000 Invested`;
+          occupation = 'Founder & Managing Investor';
+          balance = '$240,000 USD (Escrow Verified)';
+          ties = `Established business network in ${countryObj.city}`;
+          sponsor = '51% Owned US Enterprise (5-Yr Business Plan)';
+          duration = `2 Years (${usCity})`;
+          openingSpeech = `"Good morning, Officer. I've invested $185,000 to launch a specialty logistics firm in ${usCity} under E-2."`;
+          questions = [
+            { label: 'Is your country an E-2 treaty nation?', answer: `"Yes, ${countryObj.name} has an active Treaty of Commerce with the United States."` },
+            { label: 'How many US workers will you hire?', answer: `"We already signed a commercial lease and plan to hire 6 full-time US employees in Year 1."` }
+          ];
+          socialPost = `Commercial lease signed in ${usCity}! Excited to create local jobs with our new E-2 venture. 🏢`;
+        } else {
+          const nonTreatyFail = !treatyStatus;
+          docValue = nonTreatyFail
+            ? `NON-TREATY NATION (${countryObj.name}) • Ineligible!`
+            : `MARGINAL INVESTMENT ($8,000) • No Business Plan`;
+          occupation = 'Small Trader';
+          balance = '$8,500 USD';
+          openingSpeech = `"Hi Officer, I'm applying for an E-2 Investor visa to open a small dropshipping laptop business in ${usCity}."`;
+          questions = [
+            { label: 'Is your nationality eligible for E-2?', answer: nonTreatyFail ? `"Uh, I didn't check if ${countryObj.name} has an E-2 treaty... does it matter?"` : `"Yes, I put $8,000 into a personal checking account—that counts as substantial, right?"` },
+            { label: 'Do you have a commercial lease or staff?', answer: `"No, it's just me working from an Airbnb."` }
+          ];
+          socialPost = `Trying to get an E-2 investor visa with just $8k and no business plan lol 🤞`;
+          if (nonTreatyFail) redFlags.push(`${countryObj.name} is NOT an E-2 Treaty Country!`);
+          else redFlags.push('Non-substantial/marginal investment ($8,000, no business plan)');
+          if (targetDecision === 'revoke') {
+            dhsStatus = 'ALERT';
+            dhsAlerts.push('ALERT: Illegally operating a US business while on active B1/B2.');
+          }
+        }
+      } else if (visaType === 'H-1B') {
+        docLabel = 'Form I-797 & LCA';
+        if (targetDecision === 'approve') {
+          const comp = pick(DATA.legitCompanies);
+          docValue = `I-797A Verified • ${comp} (Specialty Role)`;
+          occupation = 'Senior Systems Engineer';
+          income = '$11,800 / mo (US Offer)';
+          sponsor = comp;
+          duration = `3 Years (${usCity})`;
+          openingSpeech = `"Good morning, Officer. ${comp} sponsored my H-1B to work as a Systems Engineer in ${usCity}."`;
+          questions = [
+            { label: 'Verify your degree & specialty role.', answer: `"I hold a Master's in Computer Engineering and will design embedded systems at ${comp}."` },
+            { label: 'Where is your worksite located?', answer: `"At ${comp}'s main campus in ${usCity}. My LCA prevailing wage is verified."` }
+          ];
+          socialPost = `Thrilled to start my new engineering role at ${comp} in ${usCity}! 💻`;
+        } else {
+          const shady = pick(DATA.shadyCompanies);
+          docValue = `I-797 FLAGGED • ${shady}`;
+          occupation = 'Unrelated Degree (No IT Experience)';
+          income = 'Below Prevailing Wage';
+          sponsor = shady;
+          openingSpeech = `"Hello Officer, I'm an H-1B 'Software Architect' for ${shady} in ${usCity}."`;
+          questions = [
+            { label: 'Describe your daily engineering tasks.', answer: `"Uh... I don't actually know how to code. ${shady} just puts me on the bench until they find a client."` },
+            { label: 'Where is the company office?', answer: `"It's a virtual PO Box in a strip mall."` }
+          ];
+          socialPost = `Paid a shady consultancy to file 4 duplicate H-1B lottery entries for me 🎰`;
+          dhsStatus = 'ALERT';
+          dhsAlerts.push('ALERT: Petitioner flagged as shell company / H-1B lottery fraud.');
+          redFlags.push('Shell company petitioner & unqualified for specialty occupation');
+        }
+      } else if (visaType === 'L-1') {
+        docLabel = 'Form I-129S (L-1 Transfer)';
+        if (targetDecision === 'approve') {
+          const comp = pick(DATA.legitCompanies);
+          docValue = `Verified 3.5 Yrs Foreign Tenure • ${comp}`;
+          occupation = 'Regional Operations Manager';
+          income = '$10,400 / mo';
+          sponsor = `${comp} (Parent -> US Subsidiary)`;
+          duration = `3 Years (${usCity})`;
+          openingSpeech = `"Good morning! I'm transferring internally within ${comp} from ${countryObj.city} to manage our ${usCity} branch."`;
+          questions = [
+            { label: 'How long have you worked at the foreign branch?', answer: `"Three and a half years continuously as Regional Manager in ${countryObj.city}."` },
+            { label: 'Who will you supervise in the US?', answer: `"A team of 14 engineers and 2 department leads at our ${usCity} office."` }
+          ];
+          socialPost = `Bittersweet leaving the ${countryObj.city} office after 3.5 years, excited for the ${usCity} transfer! 🌍`;
+        } else {
+          docValue = 'FAIL: Only 2 Months Foreign Employment (<1 Yr)';
+          occupation = 'Junior Intern';
+          sponsor = pick(DATA.shadyCompanies);
+          openingSpeech = `"Hi Officer, I'm an 'Executive' transferring on an L-1A to ${usCity}."`;
+          questions = [
+            { label: 'How long have you worked for the foreign entity?', answer: `"I was hired two months ago by my uncle so I could qualify for the L-1!"` },
+            { label: 'How many staff do you manage?', answer: `"Zero. It's just me."` }
+          ];
+          socialPost = `Uncle put me on payroll 2 months ago so I can sneak in on an L-1 executive visa 😎`;
+          redFlags.push('Failed mandatory 1-year continuous foreign employment rule');
+          redFlags.push('Not a legitimate manager/executive role');
+          if (targetDecision === 'revoke') {
+            dhsStatus = 'ALERT';
+            dhsAlerts.push('ALERT: Active B1/B2 abused for unauthorized US work.');
+          }
+        }
+      }
+
+      // --- RETURNING APPLICANT OVERRIDES ---
+      let priorHistoryNote = null;
+      if (isReturning) {
+        const pastAction = returningRecord.decision === 'approve'
+          ? 'APPROVED BY YOU'
+          : returningRecord.decision === 'deny'
+            ? 'DENIED BY YOU'
+            : 'REVOKED BY YOU';
+
+        priorHistoryNote = `PRIOR RECORD: ${pastAction} ON DAY ${returningRecord.day} — Applied for ${returningRecord.visaType}`;
+        dhsAlerts.unshift(priorHistoryNote);
+
+        if (returningArc === 'shopping') {
+          dhsStatus = 'ALERT';
+          openingSpeech = `"Oh... it's YOU again, Officer! Look, you rejected my ${returningRecord.visaType} on Day ${returningRecord.day}, so I'm trying ${visaType} instead!"`;
+          redFlags.unshift(`Visa Shopping: Returning after Day ${returningRecord.day} refusal with flimsy new ${visaType} story`);
+        } else {
+          // Legit reapplication
+          openingSpeech = `"Good morning, Officer. You may remember me from Day ${returningRecord.day}. I fixed the missing documents and now have full verified sponsorship."`;
+          questions.unshift({
+            label: `Why are you reapplying after Day ${returningRecord.day}?`,
+            answer: `"I completely understood your prior concern. I waited, secured full documentation and stronger ties, and want to be 100% transparent."`
+          });
+        }
+      }
+
+      if (dhsAlerts.length === 0) {
+        dhsAlerts.push('NO ADVERSE RECORDS FOUND.');
+        dhsAlerts.push('Biometrics & Interpol Watchlist: CLEAR.');
+      }
+      if (hasExistingVisa) {
+        dhsAlerts.push(`EXISTING VISA ON FILE: ${existingVisaText}`);
+      }
+      // Build Outcomes scaled by Post Difficulty
+      const reasonsText = redFlags.length > 0 ? redFlags.join(' • ') : 'All documents, ties, and DHS checks verified clean.';
+      const pen = tier.penalty;
+      const outcomes = {
+        approve: targetDecision === 'approve'
+          ? { pts: 120, correct: true, headline: 'Sound Adjudication!', blurb: `${fullName} entered legally on ${visaType} and complied fully. (${reasonsText})` }
+          : { pts: pen, correct: false, headline: 'Security / Fraud Breach!', blurb: `You approved a high-risk ${visaType} case! Missed red flags: ${reasonsText}` },
+        deny: targetDecision === 'deny'
+          ? { pts: 120, correct: true, headline: 'Proper Refusal!', blurb: `Great catch! You blocked a risky ${visaType} application. Caught: ${reasonsText}` }
+          : targetDecision === 'revoke'
+            ? { pts: 30, correct: false, headline: 'Forgot to Revoke Existing Visa!', blurb: `You denied the new ${visaType}, BUT left their active B1/B2 valid! They flew to ${usCity} anyway.` }
+            : { pts: Math.round(pen * 0.75), correct: false, headline: 'Unfair Refusal!', blurb: `${fullName} was a clean, qualified ${visaType} applicant. Diplomatic complaint filed!` },
+        revoke: targetDecision === 'revoke'
+          ? { pts: 170, correct: true, headline: 'Fraud Crushed & Visa Revoked!', blurb: `Outstanding! You denied the ${visaType} and cancelled their active B1/B2. Caught: ${reasonsText}` }
+          : { pts: pen, correct: false, headline: 'Improper Revocation!', blurb: `Revoking an existing visa without severe fraud/abuse triggered an internal review.` }
+      };
+
+      return {
+        id: `${passportNo}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: fullName,
+        passportNo,
+        portraitSeed,
+        nationality: countryObj.name,
+        city: countryObj.city,
+        visaApplied: visaType,
+        hasExistingVisa,
+        existingVisaText,
+        isReturning,
+        priorHistoryNote,
+        openingSpeech,
+        questions,
+        passport: {
+          dob: generateDOB(),
+          expiry: `${randInt(10, 28)} ${pick(['MAR', 'JUN', 'SEP', 'NOV'])} ${randInt(2029, 2034)}`,
+          occupation,
+          income,
+          docLabel,
+          docValue,
+          duration,
+          bribe: hasBribe
+        },
+        finances: { balance, ties, sponsor },
+        dhs: { status: dhsStatus, alerts: dhsAlerts },
+        social: {
+          platform: socialPlatform,
+          handle: `@${fullName.toLowerCase().replace(/[^a-z]/g, '')}${randInt(10, 99)}`,
+          time: `${randInt(2, 18)} hours ago`,
+          post: socialPost,
+          likes: `${randInt(12, 840)} likes`
+        },
+        targetDecision,
+        redFlags,
+        outcomes
+      };
+    }
+
+    function generateDailyQueue() {
+      const tier = getCurrentTier();
+      const daily = [];
+      const usedPassports = new Set();
+
+      // From Day 2+, ~30% (1 to 2 applicants) are returning applicants!
+      const eligibleReturning = career.archive.filter(r => r.day < career.day);
+      let returningQuota = career.day >= 2 && eligibleReturning.length > 0 ? (Math.random() < 0.5 ? 2 : 1) : 0;
+
+      for (let i = 0; i < tier.quota; i++) {
+        if (returningQuota > 0 && eligibleReturning.length > 0) {
+          const candidates = eligibleReturning.filter(r => !usedPassports.has(r.passportNo));
+          if (candidates.length > 0) {
+            const chosen = pick(candidates);
+            usedPassports.add(chosen.passportNo);
+            daily.push(generateApplicant(chosen, tier));
+            returningQuota--;
+            continue;
+          }
+        }
+        const fresh = generateApplicant(null, tier);
+        usedPassports.add(fresh.passportNo);
+        daily.push(fresh);
+      }
+
+      // Shuffle queue so returning applicants appear at random positions
+      for (let i = daily.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [daily[i], daily[j]] = [daily[j], daily[i]];
+      }
+      return daily;
+    }
+
+    // =========================================================================
+    // 5. GAMEPLAY LOOP & UI RENDERING
+    // =========================================================================
+    let queue = [];
+    let currentIndex = 0;
+    let shiftScore = 0;
+    let shiftLog = [];
+    let currentTab = 'passport';
+    let dhsScanned = false;
+    let socialsScanned = false;
+    let askedQuestions = new Set();
+    let isTransitioning = false;
+    let resetConfirmArmed = false;
+
+    const elGameShell = document.getElementById('game-shell');
+    const elPostHeader = document.getElementById('post-header');
+    const elRankBadge = document.getElementById('rank-badge');
+    const elPromoBar = document.getElementById('promo-progress-bar');
+    const elPromoText = document.getElementById('promo-progress-text');
+    const elQueueCounter = document.getElementById('queue-counter');
+    const elScoreDisplay = document.getElementById('score-display');
+    const elArchiveBadge = document.getElementById('archive-count-badge');
+    const elGameplayView = document.getElementById('gameplay-view');
+    const elAftermathView = document.getElementById('aftermath-view');
+    const elApplicantStage = document.getElementById('applicant-stage');
+    const elPortrait = document.getElementById('applicant-portrait');
+    const elVisaBadge = document.getElementById('visa-badge');
+    const elApplicantName = document.getElementById('applicant-name');
+    const elApplicantPassport = document.getElementById('applicant-passport-no');
+    const elApplicantNat = document.getElementById('applicant-nat');
+    const elSpeechText = document.getElementById('speech-text');
+    const elExistingVisaPill = document.getElementById('existing-visa-pill');
+    const elReturningHint = document.getElementById('returning-hint');
+    const elQuestionButtons = document.getElementById('question-buttons');
+    const elTabContent = document.getElementById('tab-content');
+    const elBtnApprove = document.getElementById('btn-approve');
+    const elBtnDeny = document.getElementById('btn-deny');
+    const elBtnRevoke = document.getElementById('btn-revoke');
+    const elStampOverlay = document.getElementById('stamp-overlay');
+    const elStampGraphic = document.getElementById('stamp-graphic');
+    const elStampSubtext = document.getElementById('stamp-subtext');
+
+    function getCareerRank() {
+      return getCurrentTier().rank;
+    }
+
+    function updateHeaderStats() {
+      const tier = getCurrentTier();
+      const nextTier = CAREER_TIERS[tier.index + 1];
+      const hour = 9 + Math.floor((currentIndex * 35) / 60);
+      const mins = String((currentIndex * 35) % 60).padStart(2, '0');
+
+      elPostHeader.textContent = `${tier.post.toUpperCase()} • ${String(hour).padStart(2, '0')}:${mins}`;
+      elRankBadge.textContent = tier.rank;
+      elScoreDisplay.textContent = career.totalScore;
+
+      if (nextTier) {
+        const span = nextTier.unlockPts - tier.unlockPts;
+        const gained = Math.max(0, career.totalScore - tier.unlockPts);
+        const pct = Math.min(100, Math.round((gained / span) * 100));
+        elPromoBar.style.width = `${pct}%`;
+        elPromoText.textContent = `Next: ${nextTier.shortPost} (${career.totalScore}/${nextTier.unlockPts})`;
+      } else {
+        elPromoBar.style.width = '100%';
+        elPromoText.textContent = 'MAX RANK • CHIEF OFFICER';
+      }
+
+      if (career.archive.length > 0) {
+        elArchiveBadge.textContent = career.archive.length;
+        elArchiveBadge.classList.remove('hidden');
+      } else {
+        elArchiveBadge.classList.add('hidden');
+      }
+    }
+
+    function startDay() {
+      queue = generateDailyQueue();
+      currentIndex = 0;
+      shiftScore = 0;
+      shiftLog = [];
+      isTransitioning = false;
+
+      updateHeaderStats();
+      elAftermathView.classList.add('hidden');
+      elGameplayView.classList.remove('hidden');
+      loadApplicant();
+    }
+
+    function loadApplicant() {
+      const app = queue[currentIndex];
+      currentTab = 'passport';
+      dhsScanned = false;
+      socialsScanned = false;
+      askedQuestions.clear();
+
+      updateHeaderStats();
+      elQueueCounter.textContent = `Day ${career.day} • Case ${currentIndex + 1}/${queue.length}`;
+
+      elApplicantStage.classList.remove('animate-enter');
+      void elApplicantStage.offsetWidth;
+      elApplicantStage.classList.add('animate-enter');
+
+      elPortrait.innerHTML = generatePortraitSVG(app.portraitSeed);
+      elVisaBadge.textContent = app.visaApplied;
+      elApplicantName.textContent = app.name;
+      elApplicantPassport.textContent = app.passportNo;
+      elApplicantNat.textContent = app.nationality;
+      elSpeechText.textContent = app.openingSpeech;
+
+      if (app.hasExistingVisa) {
+        elExistingVisaPill.classList.remove('hidden');
+        elBtnRevoke.disabled = false;
+      } else {
+        elExistingVisaPill.classList.add('hidden');
+        elBtnRevoke.disabled = true;
+      }
+
+      if (app.isReturning) elReturningHint.classList.remove('hidden');
+      else elReturningHint.classList.add('hidden');
+
+      renderQuestions(app);
+      setActiveTab('passport', false);
+    }
+
+    function renderQuestions(app) {
+      elQuestionButtons.innerHTML = '';
+      app.questions.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        const asked = askedQuestions.has(idx);
+        btn.className = `text-[11px] px-2.5 py-1.5 rounded-lg border text-left transition font-medium ${
+          asked
+            ? 'bg-slate-800/50 border-slate-700 text-slate-400'
+            : 'bg-blue-950/70 hover:bg-blue-900/80 border-blue-500/40 text-blue-200 shadow-sm'
+        }`;
+        btn.innerHTML = `${asked ? '✓ ' : '💬 '}${q.label}`;
+        btn.addEventListener('click', () => {
+          SoundFX.beep();
+          askedQuestions.add(idx);
+          elSpeechText.textContent = q.answer;
+          renderQuestions(app);
+        });
+        elQuestionButtons.appendChild(btn);
+      });
+    }
+
+    function setActiveTab(tabName, playSound = true) {
+      currentTab = tabName;
+      if (playSound) SoundFX.paper();
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isMatch = btn.dataset.tab === tabName;
+        btn.classList.toggle('border-amber-400', isMatch);
+        btn.classList.toggle('text-amber-300', isMatch);
+        btn.classList.toggle('bg-slate-900/60', isMatch);
+        btn.classList.toggle('border-transparent', !isMatch);
+        btn.classList.toggle('text-slate-400', !isMatch);
+      });
+      renderTabContent();
+    }
+
+    function renderTabContent() {
+      const app = queue[currentIndex];
+
+      if (currentTab === 'passport') {
+        elTabContent.innerHTML = `
+          <div class="space-y-2.5">
+            ${app.passport.bribe ? `
+              <div class="bribe-bill rounded-xl p-2.5 flex items-center justify-between shadow-md">
+                <div class="flex items-center gap-2">
+                  <span class="text-xl">💵</span>
+                  <div>
+                    <div class="font-mono-tech font-extrabold text-xs uppercase">$100 USD BILL TUCKED INSIDE</div>
+                    <div class="text-[11px] italic">"For your coffee, Officer ;)"</div>
+                  </div>
+                </div>
+                <span class="font-mono-tech font-bold text-[10px] px-2 py-0.5 bg-emerald-800 text-emerald-100 rounded">BRIBE</span>
+              </div>
+            ` : ''}
+
+            <div class="paper-doc rounded-xl p-3 shadow-md">
+              <div class="flex items-center justify-between border-b border-slate-300 pb-2 mb-2">
+                <div>
+                  <div class="text-[9px] font-mono-tech uppercase tracking-widest text-slate-500 font-bold">Form DS-160 • Official Application</div>
+                  <div class="text-sm font-extrabold text-slate-900">${app.name}</div>
+                </div>
+                <span class="text-[10px] font-mono-tech font-bold px-2 py-1 rounded bg-slate-900 text-amber-300">
+                  ${app.visaApplied}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-y-2 gap-x-3 text-xs">
+                <div>
+                  <div class="text-[9px] uppercase text-slate-500 font-mono-tech">Passport No.</div>
+                  <div class="font-mono-tech font-bold text-slate-900">${app.passportNo}</div>
+                </div>
+                <div>
+                  <div class="text-[9px] uppercase text-slate-500 font-mono-tech">Nationality</div>
+                  <div class="font-semibold text-slate-800">${app.nationality}</div>
+                </div>
+                <div>
+                  <div class="text-[9px] uppercase text-slate-500 font-mono-tech">DOB / Expiry</div>
+                  <div class="font-semibold text-slate-800 text-[11px]">${app.passport.dob} • Exp ${app.passport.expiry}</div>
+                </div>
+                <div>
+                  <div class="text-[9px] uppercase text-slate-500 font-mono-tech">Occupation</div>
+                  <div class="font-semibold text-slate-800">${app.passport.occupation}</div>
+                </div>
+                <div class="col-span-2 p-2 rounded-lg bg-slate-200/80 border border-slate-300">
+                  <div class="text-[9px] uppercase text-slate-600 font-mono-tech font-bold">${app.passport.docLabel}</div>
+                  <div class="font-bold text-slate-900 text-xs mt-0.5">${app.passport.docValue}</div>
+                </div>
+                <div class="col-span-2">
+                  <div class="text-[9px] uppercase text-slate-500 font-mono-tech">Stated Duration / Destination</div>
+                  <div class="font-semibold text-slate-800">${app.passport.duration}</div>
+                </div>
+              </div>
+
+              <div class="mt-2.5 p-2 rounded-lg border ${app.hasExistingVisa ? 'bg-amber-100 border-amber-400 text-amber-950' : 'bg-slate-200/60 border-slate-300 text-slate-700'} flex items-center justify-between">
+                <span class="text-[10px] font-mono-tech font-bold uppercase">Existing US Visa:</span>
+                <span class="text-xs font-mono-tech font-extrabold">${app.existingVisaText}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentTab === 'finances') {
+        elTabContent.innerHTML = `
+          <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+              <span class="text-xs font-mono-tech font-bold text-amber-300 uppercase">💼 Finances &amp; Home Ties</span>
+              <span class="text-[10px] font-mono-tech text-slate-400">INA 214(b)</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-700/70">
+                <div class="text-[9px] font-mono-tech uppercase text-slate-400">Bank Balance</div>
+                <div class="text-xs font-bold text-emerald-400 mt-0.5">${app.finances.balance}</div>
+              </div>
+              <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-700/70">
+                <div class="text-[9px] font-mono-tech uppercase text-slate-400">Monthly Income</div>
+                <div class="text-xs font-bold text-slate-100 mt-0.5">${app.passport.income}</div>
+              </div>
+            </div>
+            <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-700/70">
+              <div class="text-[9px] font-mono-tech uppercase text-slate-400">Home Country Ties</div>
+              <div class="text-xs font-semibold text-slate-100 mt-0.5">${app.finances.ties}</div>
+            </div>
+            <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-700/70">
+              <div class="text-[9px] font-mono-tech uppercase text-slate-400">Sponsor / Petitioner</div>
+              <div class="text-xs font-semibold text-slate-100 mt-0.5">${app.finances.sponsor}</div>
+            </div>
+          </div>
+        `;
+      } else if (currentTab === 'dhs') {
+        if (!dhsScanned) {
+          elTabContent.innerHTML = `
+            <div class="crt-screen rounded-xl p-5 min-h-[185px] flex flex-col items-center justify-center text-center font-mono-tech">
+              <div class="text-emerald-400 text-xs font-bold tracking-widest mb-3">
+                &gt; DHS / CEAC BIOMETRIC TERMINAL
+              </div>
+              <button id="btn-run-dhs" class="px-4 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs border border-emerald-400/50 shadow-lg transition">
+                ▶ RUN BACKGROUND &amp; HISTORY SCAN
+              </button>
+              <div class="text-[10px] text-emerald-600 mt-2.5">CHECKS PRIOR REFUSALS, OVERSTAYS &amp; WATCHLIST</div>
+            </div>
+          `;
+          document.getElementById('btn-run-dhs').addEventListener('click', () => {
+            SoundFX.scan();
+            elTabContent.innerHTML = `
+              <div class="crt-screen rounded-xl p-5 min-h-[185px] flex flex-col items-center justify-center text-center font-mono-tech">
+                <div class="text-emerald-400 text-xs font-bold tracking-widest animate-pulse">
+                  &gt; QUERYING CEAC &amp; DHS DATABASES...
+                </div>
+                <div class="w-44 h-1.5 bg-emerald-950 rounded-full overflow-hidden mt-3 border border-emerald-800">
+                  <div class="h-full bg-emerald-400 w-3/4 animate-pulse"></div>
+                </div>
+              </div>
+            `;
+            setTimeout(() => {
+              if (currentTab === 'dhs' && queue[currentIndex].id === app.id) {
+                dhsScanned = true;
+                if (app.dhs.status === 'ALERT' || app.isReturning) SoundFX.alert();
+                else SoundFX.beep();
+                renderTabContent();
+              }
+            }, 420);
+          });
+          return;
+        }
+
+        const isAlert = app.dhs.status === 'ALERT';
+        elTabContent.innerHTML = `
+          <div class="crt-screen rounded-xl p-3.5 font-mono-tech space-y-2.5">
+            <div class="flex items-center justify-between border-b border-emerald-900/80 pb-2">
+              <span class="text-[11px] font-bold text-emerald-400">&gt; CEAC_DHS_V5.0</span>
+              <span class="text-[10px] px-2 py-0.5 rounded font-bold ${isAlert ? 'bg-red-600 text-white animate-pulse' : 'bg-emerald-900 text-emerald-300'}">
+                ${isAlert ? '⚠ ALERT FOUND' : '✓ CLEAR'}
+              </span>
+            </div>
+
+            <div class="space-y-1.5 text-[11px]">
+              ${app.dhs.alerts.map(line => {
+                const isPrior = line.startsWith('PRIOR RECORD');
+                const isRed = line.startsWith('ALERT');
+                const cls = isPrior
+                  ? 'bg-amber-950/90 border border-amber-400 text-amber-200 font-bold'
+                  : isRed
+                    ? 'bg-red-950/80 border border-red-500/70 text-red-300'
+                    : 'bg-emerald-950/40 border border-emerald-900 text-emerald-300';
+                return `<div class="p-2 rounded ${cls}">&gt; ${line}</div>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (currentTab === 'socials') {
+        if (!socialsScanned) {
+          elTabContent.innerHTML = `
+            <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-5 min-h-[185px] flex flex-col items-center justify-center text-center">
+              <div class="text-xs font-mono-tech font-bold text-blue-300 uppercase tracking-wider mb-3">
+                📱 DS-160 Social Media Screening
+              </div>
+              <button id="btn-scan-socials" class="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-mono-tech font-bold text-xs border border-blue-400/50 shadow-lg transition">
+                🔍 SCAN SOCIALS
+              </button>
+              <div class="text-[10px] font-mono-tech text-slate-400 mt-2.5">PULL RECENT PUBLIC POSTS &amp; ACTIVITY</div>
+            </div>
+          `;
+          document.getElementById('btn-scan-socials').addEventListener('click', () => {
+            SoundFX.scan();
+            elTabContent.innerHTML = `
+              <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-5 min-h-[185px] flex flex-col items-center justify-center text-center font-mono-tech">
+                <div class="text-blue-400 text-xs font-bold animate-pulse">SCANNING PUBLIC PROFILES...</div>
+              </div>
+            `;
+            setTimeout(() => {
+              if (currentTab === 'socials' && queue[currentIndex].id === app.id) {
+                socialsScanned = true;
+                SoundFX.beep();
+                renderTabContent();
+              }
+            }, 340);
+          });
+          return;
+        }
+
+        elTabContent.innerHTML = `
+          <div class="space-y-2">
+            <div class="text-[10px] font-mono-tech uppercase text-slate-400 flex items-center justify-between">
+              <span>📱 DS-160 Social Media Screening</span>
+              <span class="text-blue-400">${app.social.platform}</span>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 rounded-xl p-3 shadow-md">
+              <div class="flex items-center gap-2.5 mb-2">
+                <div class="w-9 h-9 rounded-full bg-slate-700 overflow-hidden border border-slate-500 shrink-0">
+                  ${generatePortraitSVG(app.portraitSeed)}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white truncate">${app.name}</div>
+                  <div class="text-[10px] text-slate-400 truncate">${app.social.handle} • ${app.social.time}</div>
+                </div>
+              </div>
+              <p class="text-xs text-slate-100 leading-relaxed bg-slate-900/70 p-2.5 rounded-lg border border-slate-700/60">
+                "${app.social.post}"
+              </p>
+              <div class="mt-2 flex items-center justify-between text-[10px] text-slate-400">
+                <span>❤️ ${app.social.likes}</span>
+                <span class="font-mono-tech text-slate-500">PUBLIC POST</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 6. DECISION STAMPING & PERSISTENT RECORD LOGGING
+    // =========================================================================
+    function handleDecision(decision) {
+      if (isTransitioning) return;
+      isTransitioning = true;
+
+      const app = queue[currentIndex];
+      const outcome = app.outcomes[decision];
+
+      shiftScore += outcome.pts;
+      career.totalScore += outcome.pts;
+      career.totalReviewed += 1;
+      if (outcome.correct) career.totalCorrect += 1;
+
+      // Save to persistent Case Registry
+      career.archive.unshift({
+        passportNo: app.passportNo,
+        name: app.name,
+        nationality: app.nationality,
+        portraitSeed: app.portraitSeed,
+        visaType: app.visaApplied,
+        decision,
+        correct: outcome.correct,
+        day: career.day,
+        reason: outcome.headline
+      });
+      // Keep registry capped at 250 most recent for fast localStorage
+      if (career.archive.length > 250) career.archive.length = 250;
+      saveCareerState(career);
+      updateHeaderStats();
+
+      shiftLog.push({ applicant: app, decision, outcome });
+
+      SoundFX.stamp();
+      elGameShell.classList.remove('shake-desk');
+      void elGameShell.offsetWidth;
+      elGameShell.classList.add('shake-desk');
+
+      elStampGraphic.className = 'font-stamp text-3xl sm:text-4xl font-extrabold uppercase tracking-widest px-6 py-3 rounded-lg border-4 shadow-2xl text-center animate-stamp ';
+      if (decision === 'approve') {
+        elStampGraphic.textContent = 'APPROVED';
+        elStampGraphic.classList.add('text-emerald-400', 'border-emerald-400', 'bg-emerald-950/90');
+      } else if (decision === 'deny') {
+        elStampGraphic.textContent = '214(b) DENIED';
+        elStampGraphic.classList.add('text-rose-400', 'border-rose-500', 'bg-rose-950/90');
+      } else {
+        elStampGraphic.textContent = 'REVOKED & DENIED';
+        elStampGraphic.classList.add('text-amber-300', 'border-red-500', 'bg-red-950/95');
+      }
+
+      elStampSubtext.textContent = currentIndex + 1 < queue.length
+        ? 'Case Logged • Calling Next Applicant...'
+        : 'Shift Complete • Generating Aftermath Report...';
+
+      elStampOverlay.classList.remove('hidden');
+
+      setTimeout(() => {
+        elStampOverlay.classList.add('hidden');
+        currentIndex++;
+        isTransitioning = false;
+        if (currentIndex < queue.length) loadApplicant();
+        else showAftermathReport();
+      }, 1050);
+    }
+
+    function showAftermathReport() {
+      elGameplayView.classList.add('hidden');
+      elAftermathView.classList.remove('hidden');
+
+      const correctCount = shiftLog.filter(r => r.outcome.correct).length;
+      const accuracy = Math.round((correctCount / shiftLog.length) * 100);
+      const eligibleRankIdx = getEligibleTierIndex(career.totalScore);
+      const isPromoted = eligibleRankIdx > career.rankIndex;
+
+      document.getElementById('aftermath-day-title').textContent = `DAY ${career.day} AFTERMATH REPORT`;
+      document.getElementById('shift-score').textContent = shiftScore >= 0 ? `+${shiftScore}` : `${shiftScore}`;
+      document.getElementById('shift-score').className = `text-base font-mono-tech font-extrabold ${shiftScore >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('shift-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('final-rank').textContent = getCareerRank();
+      document.getElementById('btn-next-day-label').textContent = isPromoted
+        ? '★ OPEN OFFICIAL TRANSFER ORDER'
+        : `START DAY ${career.day + 1}`;
+
+      document.getElementById('aftermath-list').innerHTML = shiftLog.map(({ applicant, decision, outcome }) => {
+        const badgeColor = decision === 'approve'
+          ? 'bg-emerald-900/70 text-emerald-300 border-emerald-700'
+          : decision === 'deny'
+            ? 'bg-rose-900/70 text-rose-300 border-rose-700'
+            : 'bg-amber-900/70 text-amber-300 border-amber-700';
+        const decisionLabel = decision === 'approve' ? 'APPROVED' : decision === 'deny' ? 'DENIED' : 'REVOKED';
+        const ptsColor = outcome.pts >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        const ptsText = outcome.pts >= 0 ? `+${outcome.pts}` : `${outcome.pts}`;
+
+        return `
+          <div class="bg-slate-900 border ${outcome.correct ? 'border-slate-700' : 'border-rose-800/80'} rounded-xl p-2.5 flex gap-2.5 items-start">
+            <div class="w-11 h-13 rounded-lg bg-slate-800 border border-slate-700 overflow-hidden shrink-0">
+              ${generatePortraitSVG(applicant.portraitSeed)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-bold text-white truncate">${applicant.name} <span class="text-[10px] font-mono-tech text-slate-400">(${applicant.visaApplied})</span></div>
+                <span class="text-xs font-mono-tech font-bold ${ptsColor} shrink-0">${ptsText} pts</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                <span class="text-[9px] font-mono-tech font-bold px-1.5 py-0.5 rounded border ${badgeColor}">${decisionLabel}</span>
+                <span class="text-[10px] font-bold ${outcome.correct ? 'text-emerald-400' : 'text-amber-400'}">${outcome.headline}</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1 leading-snug">${outcome.blurb}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. CASE ARCHIVE MODAL & EVENT LISTENERS
+    // =========================================================================
+    function openArchiveModal() {
+      SoundFX.paper();
+      resetConfirmArmed = false;
+      const btnReset = document.getElementById('btn-reset-progress');
+      btnReset.textContent = 'Reset Career';
+
+      const acc = career.totalReviewed > 0 ? Math.round((career.totalCorrect / career.totalReviewed) * 100) : 0;
+      document.getElementById('arch-day').textContent = career.day;
+      document.getElementById('arch-cases').textContent = career.totalReviewed;
+      document.getElementById('arch-acc').textContent = `${acc}%`;
+      document.getElementById('arch-score').textContent = career.totalScore;
+
+      const list = document.getElementById('archive-list');
+      if (career.archive.length === 0) {
+        list.innerHTML = `<div class="text-center text-xs text-slate-500 py-8 font-mono-tech">No cases processed yet.</div>`;
+      } else {
+        list.innerHTML = career.archive.map(r => {
+          const decColor = r.decision === 'approve' ? 'text-emerald-400' : r.decision === 'deny' ? 'text-rose-400' : 'text-amber-400';
+          return `
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${r.name} <span class="text-[10px] font-mono-tech text-slate-400">• ${r.visaType}</span></div>
+                <div class="text-[10px] font-mono-tech text-slate-400">Day ${r.day} • ${r.passportNo} • ${r.nationality}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[10px] font-mono-tech font-bold uppercase ${decColor}">${r.decision}</div>
+                <div class="text-[9px] ${r.correct ? 'text-emerald-500' : 'text-rose-500'}">${r.correct ? '✓ Correct' : '✕ Mistake'}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('archive-modal').classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => setActiveTab(btn.dataset.tab, true));
+    });
+
+    elBtnApprove.addEventListener('click', () => handleDecision('approve'));
+    elBtnDeny.addEventListener('click', () => handleDecision('deny'));
+    elBtnRevoke.addEventListener('click', () => { if (!elBtnRevoke.disabled) handleDecision('revoke'); });
+
+    document.getElementById('btn-next-day').addEventListener('click', () => {
+      SoundFX.beep();
+      const eligibleRankIdx = getEligibleTierIndex(career.totalScore);
+      if (eligibleRankIdx > career.rankIndex) {
+        const oldTier = getCurrentTier();
+        const newTier = CAREER_TIERS[eligibleRankIdx];
+        document.getElementById('transfer-old-post').textContent = `${oldTier.post} (${oldTier.country})`;
+        document.getElementById('transfer-new-post').textContent = `${newTier.post} (${newTier.country})`;
+        document.getElementById('transfer-new-rank').textContent = newTier.rank;
+        document.getElementById('transfer-new-quota').textContent = `${newTier.quota} Cases / Shift`;
+        document.getElementById('transfer-briefing').textContent = newTier.briefing;
+        document.getElementById('transfer-modal').classList.remove('hidden');
+        return;
+      }
+      career.day += 1;
+      saveCareerState(career);
+      startDay();
+    });
+
+    document.getElementById('btn-accept-transfer').addEventListener('click', () => {
+      SoundFX.stamp();
+      career.rankIndex = getEligibleTierIndex(career.totalScore);
+      career.day += 1;
+      saveCareerState(career);
+      document.getElementById('transfer-modal').classList.add('hidden');
+      startDay();
+    });
+
+    document.getElementById('btn-archive').addEventListener('click', openArchiveModal);
+    document.getElementById('btn-close-archive').addEventListener('click', () => document.getElementById('archive-modal').classList.add('hidden'));
+    document.getElementById('btn-archive-ok').addEventListener('click', () => document.getElementById('archive-modal').classList.add('hidden'));
+
+    document.getElementById('btn-reset-progress').addEventListener('click', (e) => {
+      if (!resetConfirmArmed) {
+        resetConfirmArmed = true;
+        e.target.textContent = 'Tap again to confirm!';
+        return;
+      }
+      career = { day: 1, rankIndex: 0, totalScore: 0, totalCorrect: 0, totalReviewed: 0, archive: [] };
+      saveCareerState(career);
+      document.getElementById('archive-modal').classList.add('hidden');
+      startDay();
+    });
+
+    const rulesModal = document.getElementById('rules-modal');
+    document.getElementById('btn-rules').addEventListener('click', () => { SoundFX.paper(); rulesModal.classList.remove('hidden'); });
+    document.getElementById('btn-close-rules').addEventListener('click', () => rulesModal.classList.add('hidden'));
+    document.getElementById('btn-rules-ok').addEventListener('click', () => rulesModal.classList.add('hidden'));
+
+    document.getElementById('btn-mute').addEventListener('click', () => {
+      const isMuted = SoundFX.toggleMute();
+      document.getElementById('icon-sound-on').classList.toggle('hidden', isMuted);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', !isMuted);
+    });
+
+    window.onload = () => {
+      startDay();
+    };
+  </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
+
+</body>
+</html>
