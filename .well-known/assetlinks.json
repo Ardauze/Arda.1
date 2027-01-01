@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.ardauze.consulardesk",
+        "sha256_cert_fingerprints": ["E5:FF:01:72:56:52:2C:C4:3F:DC:D6:2B:A2:4A:AC:62:DD:59:D1:52:CE:70:78:8B:C0:F0:57:B4:AA:BE:5D:A6"]
+      }
+    }]
